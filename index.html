@@ -19,9 +19,9 @@ button{font-family:inherit;color:#fff;touch-action:none}
 .sw{display:flex;align-items:center;gap:5px;padding:8px 9px;border-radius:99px;border:0;background:#0b0e13b0;font:700 13px system-ui}
 .sw[hidden]{display:none}.sw i{width:30px;height:17px;border-radius:9px;background:#666;position:relative}.sw i:after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff}
 .sw[aria-pressed=true] i{background:#2fbf71}.sw[aria-pressed=true] i:after{left:15px}
-#top2{position:fixed;top:52px;left:10px;display:flex;gap:6px}#money{position:fixed;top:98px;left:14px;font:700 18px system-ui;text-shadow:0 1px 3px #000}
+#top2{position:fixed;top:52px;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap}#money{position:fixed;top:138px;left:14px;font:700 18px system-ui;text-shadow:0 1px 3px #000}
 #spd{position:fixed;top:98px;right:14px;font:700 26px ui-monospace,monospace;text-shadow:0 1px 3px #000;text-align:right}#spd small{font-size:12px}
-#cb{position:fixed;top:136px;width:100%;text-align:center;font:700 19px system-ui;text-shadow:0 1px 3px #000;pointer-events:none}
+#cb{position:fixed;top:170px;width:100%;text-align:center;font:700 19px system-ui;text-shadow:0 1px 3px #000;pointer-events:none}
 .x{font-size:30px;color:#ffd34d}.tid{width:140px;height:7px;margin:4px auto;border-radius:4px;background:#0008;overflow:hidden}.tid i{display:block;height:100%;background:#ffd34d}
 #m{position:fixed;left:0;right:0;bottom:0;max-height:64%;overflow:auto;background:#0b0e13e6;border-radius:22px 22px 0 0;text-align:center;padding:12px}
 #m[hidden]{display:none}
@@ -38,7 +38,7 @@ button{font-family:inherit;color:#fff;touch-action:none}
 </head>
 <body>
 <div id="top"><button class="sw" id="menyb">☰ Meny</button><button class="sw" id="driftb"><i></i>Drift</button><button class="sw" id="trafb"><i></i>Trafikk</button><button class="sw" id="camb">Kamera</button></div>
-<div id="top2"><button class="sw" id="nightb"><i></i>Natt</button><button class="sw" id="xlb"><i></i>Ekstralys</button></div>
+<div id="top2"><button class="sw" id="nightb"><i></i>Natt</button><button class="sw" id="xlb"><i></i>Ekstralys</button><button class="sw" id="hib"><i></i>Fjernlys</button><button class="sw" id="stb"><i></i>Strobe</button></div>
 <div id="money"></div><div id="spd"></div><div id="cb"></div>
 <button class="k" id="l" aria-label="Venstre">◀</button><button class="k" id="r" aria-label="Høyre">▶</button>
 <button class="k" id="g">GASS</button><button class="k" id="s">BREMS<br>REVERS</button><button class="k" id="h">HÅND-<br>BREKK</button><button class="k" id="t">TURBO</button>
@@ -56,8 +56,8 @@ try{const q=JSON.parse(localStorage.getItem('skrenssave'));if(q)cfg=Object.assig
 const save=()=>{try{localStorage.setItem('skrenssave',JSON.stringify(cfg))}catch(e){}};
 let owner=false;const boss=()=>owner&&cfg.boss!==false;
 const has=i=>(i=='turbo'&&boss())||!!(cfg.own[i]&&cfg.on[i]);
-const ITEMS=[['lights','Rotorbjelke',800],['pipe','Hoodpipe',1500],['turbo','Turbo',2500],['spoiler','Stor spoiler',2000],['black','Svart lakk',1200],['neon','Neonlys',3500],['gold','Gull-lakk',6000],['engine','Større motor',8000],['led','LED-bar',1800],['bucket','Bøttelykter',1400],['trees','Duftgraner',0],['poppy','Duftbokser',0]];
-for(const id of ['trees','poppy'])if(cfg.own[id]===undefined){cfg.own[id]=1;cfg.on[id]=1}
+const ITEMS=[['lights','Rotorbjelke',800],['pipe','Hoodpipe',1500],['turbo','Turbo',2500],['spoiler','Stor spoiler',2000],['black','Svart lakk',1200],['neon','Neonlys',3500],['gold','Gull-lakk',6000],['engine','Større motor',8000],['led','LED-bar',1800],['bucket','Bøttelykter',1400],['mark','Markeringslys',0],['trees','Duftgraner',0],['poppy','Duftbokser',0]];
+for(const id of ['mark','trees','poppy'])if(cfg.own[id]===undefined){cfg.own[id]=1;cfg.on[id]=1}
 
 const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;document.body.prepend(R.domElement);
 const col=h=>new THREE.Color(h).convertSRGBToLinear();
@@ -179,7 +179,7 @@ const hemi=scene.children.find(o=>o.isHemisphereLight),dayEnv=scene.environment;
 const nightSky=tex(8,512,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#02040b');q.addColorStop(.5,'#141d33');q.addColorStop(.52,'#0b0d12');q.addColorStop(1,'#050608');g.fillStyle=q;g.fillRect(0,0,w,h)});
 const nightEnv=(()=>{const env=new THREE.Scene();env.add(new THREE.Mesh(new THREE.SphereGeometry(100,32,16),new THREE.MeshBasicMaterial({map:nightSky,side:THREE.BackSide})));return new THREE.PMREMGenerator(R).fromScene(env,.02).texture})();
 const spot=(c,dist,angle,pen)=>{const l=new THREE.SpotLight(col(c),0,dist,angle,pen,1);scene.add(l,l.target);return l};
-const head=spot(0xfff0cc,520,.5,.6),ledL=spot(0xeaf2ff,800,1.1,.5),buckL=spot(0xfff8e8,1600,.34,.35);
+const head=spot(0xfff0cc,520,.5,.6),ledL=spot(0xeaf2ff,800,1.1,.5),buckL=spot(0xfff8e8,1600,.34,.35),hiL=spot(0xf4f8ff,1500,.5,.45);
 function setNight(){const n=cfg.night;scene.background=n?nightSky:sky;scene.environment=n?nightEnv:dayEnv;scene.fog.color.copy(col(n?0x101828:0xc3d3e2));
  hemi.intensity=n?.24:.45;sun.intensity=n?.12:1.5;sun.color.set(n?0x8aa4ff:0xfff0dc);pools.visible=n;
  for(const m of winMats)m.emissive.set(n?0xffffff:0x000000);winMats.land.emissive.set(n?0xd9a14e:0x000000);
@@ -205,7 +205,7 @@ function makeCar(type,color,parts){
  const car=new THREE.Group(),v=type=='volvo',u={wheels:[],flames:[],beams:[],brake:[],xl:[],glow:[],night:[],head:null};car.userData=u;
  const paint=new THREE.MeshPhysicalMaterial({color:col(color),metalness:.55,roughness:.32,clearcoat:1,clearcoatRoughness:.08});
  const glass=mat(0x0d141c,.05,.9),dark=mat(0x121316,.55,.2),chrome=parts.boss?mat(0xe8b923,.16,1):mat(0xd7dbe0,.18,1),lamp=mat(0xf4f6ff,.1,.6,0x555555),tail=mat(0xb01515,.2,.1,0x3a0000),amber=mat(0xe08a10,.2,.1);tail.userData.own=1;u.brake.push(tail);lamp.userData.own=1;u.head=lamp;
- if(type=='utv')return makeUTV(car,u,{paint,dark,chrome,lamp,tail},parts);
+ if(type=='utv'){lys(car,u,parts,29.8,-27,[13,13.6],11.4,[-22,-12,0,12,22],12);return makeUTV(car,u,{paint,dark,chrome,lamp,tail},parts)}
  const WX=v?16:15,arch=x=>{const a=[];for(let i=0;i<=8;i++){const t=Math.PI-i*Math.PI/8;a.push([x+Math.cos(t)*7.6,5.6+Math.sin(t)*7.6])}return a};
  const L=v?26:25;
  side([[-L,5.6],...arch(-WX),...arch(WX),[L,5.6],[L+.3,11.5],[L-1,13],[v?9:8,14.4],[-L+1,v?15:15.6],[-L,13]],v?22:21.4,paint,car);
@@ -241,9 +241,18 @@ function makeCar(type,color,parts){
  extras(car,u,parts,v?3.6:1.2,v?26.4:25.4,L+2.4,9,dark,chrome);
  if(parts.boss)sjef(car,u,-L-1.6,v?11.4:9.6,L+2.1,7);
  if(parts.neon){const m=new THREE.MeshBasicMaterial({color:0x2fd8ff});for(const z of [-9.5,9.5])box(24,.6,.8,m,0,4.4,z,car,false);sprite(0x18b8ff,0,1.5,0,car,64,20).material.opacity=.5}
+ lys(car,u,parts,L+1.8,-L-1.2,[9.2,3],11.7,[-L+2,-6,5,L-3],9.6);
  for(const w of u.wheels)merge(w.spin,meshes(w.spin));merge(car,meshes(car));
  return car}
 
+/* strobelys i grillen og markeringslys langs sidene */
+function lys(car,u,parts,fx,bx,[sy,sz],wz,xs,my){
+ const basic=c=>{const m=new THREE.MeshBasicMaterial({color:c});m.userData.own=1;return m};
+ if(parts.strobe){u.strobe=[];[[0xffffff,-1],[0xffa000,1]].forEach(([c,side])=>{const m=basic(c);box(.8,1.5,2.6,m,fx,sy,side*sz,car,false);const sp=sprite(c,fx+1,sy,side*sz,car,12);u.strobe.push({m,sp,c})})}
+ if(parts.mark){u.marks=[];const a=basic(0xffa000),r=basic(0xff2020);for(const z of [-wz,wz])xs.forEach((x,i)=>{const back=i==0;box(1.8,1,.5,back?r:a,x,my,z,car,false);const sp=sprite(back?0xff2020:0xffa000,x,my,z*1.04,car,8);sp.visible=false;u.marks.push(sp)})}}
+function blink(u,now,night){
+ if(u.strobe){const p=Math.floor(now/55)%12;u.strobe.forEach((q,i)=>{const on=i?(p==6||p==8||p==10):(p==0||p==2||p==4);q.m.color.setHex(on?q.c:0x222222);q.sp.visible=on})}
+ if(u.marks)for(const sp of u.marks)sp.visible=night}
 function rotor(car,u,x,y,dark){for(const z of [-7,7])box(2,1.6,1.4,dark,x,y-1,z,car);box(6,1,20,dark,x,y,0,car);
   const dome=new THREE.MeshPhysicalMaterial({color:col(0xffa200),emissive:col(0x8a4a00),transparent:true,opacity:.6,roughness:.08});
   for(const z of [-6.8,6.8]){const rot=new THREE.Group();rot.position.set(x,y+2,z);car.add(rot);box(1,2,3.6,mat(0xfff0c0,.2,1,0xffa000),0,0,0,rot,false);
@@ -325,7 +334,7 @@ function exhaust(dt){
   p.position.set(st.x+fx*x-fy*z,utv?9.5:5,st.y+fy*x+fx*z);p.vx=st.vx*.35-fx*45+(Math.random()-.5)*14;p.vz=st.vy*.35-fy*45+(Math.random()-.5)*14;p.up=16}
   if(pipe){const q=sot[ei++%sot.length],hx=inn?17:utv?18:14,drag=inn?.97:.55;q.life=inn?.6:1;q.position.set(st.x+fx*hx,inn?26:utv?30:27,st.y+fy*hx);q.vx=st.vx*drag+(Math.random()-.5)*10;q.vz=st.vy*drag+(Math.random()-.5)*10;q.up=34}}
  for(const p of sot)if(p.life>0){p.life-=dt*1.1;const a=Math.max(p.life,0);p.material.opacity=a*.8;p.scale.setScalar(5+(1-a)*30);p.position.x+=p.vx*dt;p.position.z+=p.vz*dt;p.position.y+=p.up*dt;p.vx*=1-2*dt;p.vz*=1-2*dt}}
-function build(){if(model)scene.remove(model);const parts={};for(const [id] of ITEMS)parts[id]=has(id);parts.boss=boss();
+function build(){if(model)scene.remove(model);const parts={};for(const [id] of ITEMS)parts[id]=has(id);parts.boss=boss();parts.strobe=!!cfg.strobe;
  model=makeCar(cfg.car,has('gold')?0xc9981c:has('black')?0x0c0d10:cfg.car=='volvo'?0x7d1620:cfg.car=='utv'?0xc9a400:0xe9ebee,parts);scene.add(model);buildInside()}
 /* førerplassen: +x er frem, -z er venstre (sjåfør) */
 let inside,wheel,hang=[],swing=0,swingV=0;
@@ -404,10 +413,10 @@ function physics(dt){
  return {f,boost}}
 /* ---------- flerspiller: verten videresender til alle ---------- */
 let mpScore=0,peer=null,host=false,room='',conns=[],myId='',sendT=0;const others=new Map();
-const PRE='skrens-spill-',CARS={volvo:'Svenskekassa',bmw:'Tyskeren',utv:'Gjørmedyret'},PARTS=['lights','pipe','turbo','spoiler','neon','led','bucket','black','gold','boss'];
+const PRE='skrens-spill-',CARS={volvo:'Svenskekassa',bmw:'Tyskeren',utv:'Gjørmedyret'},PARTS=['lights','pipe','turbo','spoiler','neon','led','bucket','black','gold','boss','mark','strobe'];
 const status=t=>$('mps').textContent=t;
 const myName=()=>$('navn').value.trim().slice(0,10)||(host?'Vert':'Spiller');
-function myState(){const parts={};for(const i of PARTS)parts[i]=i=='boss'?boss():has(i);
+function myState(){const parts={};for(const i of PARTS)parts[i]=i=='boss'?boss():i=='strobe'?!!cfg.strobe:has(i);
  return {t:'s',id:myId,n:myName(),x:Math.round(st.x*10)/10,y:Math.round(st.y*10)/10,a:Math.round(st.a*1000)/1000,car:cfg.car,map:cfg.map,p:parts,sc:mpScore}}
 function tag(text){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='bold 40px sans-serif';g.textAlign='center';g.lineWidth=7;g.strokeStyle='#000';g.strokeText(text,128,46);g.fillStyle='#fff';g.fillText(text,128,46);
  const o=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));o.scale.set(48,12,1);o.position.set(0,48,0);return o}
@@ -471,8 +480,8 @@ function frame(now){
  for(const r of model.userData.beams)r.rotation.y=now/110+(r.position.z>0?Math.PI:0);
  for(const q of model.userData.flames){q.visible=boost;q.scale.setScalar(6+Math.random()*6)}
  {const n=cfg.night,u=model.userData,x=(has('led')||has('bucket'))&&cfg.xl,hx=Math.cos(st.a),hz=Math.sin(st.a),put=(l,i,y,d,ty)=>{l.intensity=i;l.position.set(st.x+hx*30,y,st.y+hz*30);l.target.position.set(st.x+hx*d,ty,st.y+hz*d)};
-  put(head,n?1.9:0,14,170,0);put(ledL,x&&has('led')?(n?5:.6):0,34,180,0);put(buckL,x&&has('bucket')?(n?7:.8):0,16,420,2);
-  if(u.head)u.head.emissive.setScalar(n?.9:.09);for(const m of u.xl)m.emissive.setScalar(x?1:0);for(const g of u.glow)g.visible=x&&!(paused?false:cfg.cam==4);
+  put(head,n?1.9:0,14,170,0);put(ledL,x&&has('led')?(n?5:.6):0,34,180,0);put(buckL,x&&has('bucket')?(n?7:.8):0,16,420,2);put(hiL,cfg.hi?(n?5:.7):0,18,340,3);blink(u,now,n);for(const o of others.values())if(o.m)blink(o.m.userData,now,n);
+  if(u.head)u.head.emissive.setScalar(cfg.hi?1:n?.9:.09);for(const m of u.xl)m.emissive.setScalar(x?1:0);for(const g of u.glow)g.visible=x&&!(paused?false:cfg.cam==4);
   for(const c of traffic)for(const g of c.m.userData.night)g.visible=n}
  sun.position.set(st.x-260,420,st.y+180);sun.target.position.set(st.x,0,st.y);
  const fx=Math.cos(st.a),fy=Math.sin(st.a);
@@ -495,7 +504,7 @@ const PADS=['l','r','g','s','h','t'];
 function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;const inn=!paused&&cfg.cam==4;cam.fov=inn?(cam.aspect<1?88:65):cam.aspect<1?68:52;
  if(paused)cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.3,innerWidth,innerHeight);else if(inn&&cam.aspect<1)cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.07,innerWidth,innerHeight);else cam.clearViewOffset();cam.updateProjectionMatrix()}
 function ui(){for(const n of PADS){$(n).hidden=paused||(n=='t'&&!has('turbo'))}$('cb').hidden=paused;$('camb').hidden=paused;$('spd').hidden=paused;
- $('driftb').setAttribute('aria-pressed',cfg.drift);$('nightb').setAttribute('aria-pressed',cfg.night);$('xlb').setAttribute('aria-pressed',cfg.xl);$('xlb').hidden=!(has('led')||has('bucket'));$('trafb').setAttribute('aria-pressed',cfg.traffic);$('m').hidden=!paused;size()}
+ $('driftb').setAttribute('aria-pressed',cfg.drift);$('nightb').setAttribute('aria-pressed',cfg.night);$('xlb').setAttribute('aria-pressed',cfg.xl);$('hib').setAttribute('aria-pressed',!!cfg.hi);$('stb').setAttribute('aria-pressed',!!cfg.strobe);$('xlb').hidden=!(has('led')||has('bucket'));$('trafb').setAttribute('aria-pressed',cfg.traffic);$('m').hidden=!paused;size()}
 function menu(){for(const e of document.querySelectorAll('[data-map]'))e.setAttribute('aria-pressed',cfg.map==e.dataset.map);
  for(const e of document.querySelectorAll('[data-car]'))e.setAttribute('aria-pressed',cfg.car==e.dataset.car);
  $('w').textContent='Du har '+cfg.money+' kr. Skrens for å tjene mer.';$('shop').textContent='';
@@ -514,6 +523,8 @@ $('go').onclick=()=>{paused=false;ui();cam.position.set(st.x-Math.cos(st.a)*118,
 $('driftb').onclick=()=>{bank();cfg.drift=!cfg.drift;save();ui()};
 $('nightb').onclick=()=>{cfg.night=!cfg.night;setNight();save();ui()};
 $('xlb').onclick=()=>{cfg.xl=!cfg.xl;save();ui()};
+$('hib').onclick=()=>{cfg.hi=!cfg.hi;save();ui()};
+$('stb').onclick=()=>{cfg.strobe=!cfg.strobe;save();build();ui()};
 $('trafb').onclick=()=>{cfg.traffic=!cfg.traffic;if(cfg.traffic)for(const c of traffic)if(Math.hypot(c.wx-st.x,c.wz-st.y)<90){const [dx,dz]=DIR[c.d];c.x-=dx*160;c.z-=dz*160}save();ui()};
 for(const n of PADS){const e=$(n),off=()=>{k[n]=0;e.classList.remove('ned')};e.onpointerdown=ev=>{k[n]=1;e.classList.add('ned');e.setPointerCapture(ev.pointerId)};e.onpointerup=e.onpointercancel=e.onlostpointercapture=off;e.oncontextmenu=ev=>ev.preventDefault()}
 const keys={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'g',ArrowDown:'s',' ':'h',Shift:'t'};
